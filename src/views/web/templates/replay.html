@@ -1,0 +1,42 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <title>Dungeon Manager - Replay Archive</title>
+    <link rel="stylesheet" href="{{url_for('static', filename='css/replay.css')}}">
+    <link rel="icon" href="{{url_for('static', filename='icons/cat.ico')}}">
+</head>
+<body>
+
+    <div class="ui-container">
+
+        <a href="/menu" class="button-home">
+            <img src="{{ url_for('static', filename='images/button2.png') }}"/>
+        </a>
+
+        <div class="cat-god-wrapper">
+            <img src="{{url_for('static', filename='images/godCat-removebg-preview.png')}}" alt="Chat Dieu">
+        </div>
+
+        <div class="replay-window">
+            <div class="header">ARCHIVES DU DONJON</div>
+            
+            <div id="game-container">   
+
+            </div>
+
+        </div>
+
+        <div class="footer">
+            <button class="nav-btn" id="prevBtn" onclick="changePage(-1)">◀ PREV</button>
+            <div id="page-number">PAGE 1</div>
+            <button class="nav-btn" id="nextBtn" onclick="changePage(1)">NEXT ▶</button>
+        </div>
+        
+    </div>
+
+
+    <div id="data-holder" saves='{{ games | tojson | safe }}' style="display:none;"></div>
+    <script src="{{url_for('static', filename='js/replay.js')}}"></script>
+</body>
+</html>

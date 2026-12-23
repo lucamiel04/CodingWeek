@@ -1,0 +1,124 @@
+<!DOCTYPE html>
+
+<html>
+
+
+
+    <head>
+        <meta charset="utf-8">
+        <link rel="icon" href="{{ url_for('static', filename='icons/logo.png') }}">
+        <title>Game | DungeonManager</title>
+        <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+        <link rel="stylesheet" href="{{ url_for('static', filename='css/game.css') }}">
+    </head>
+
+
+
+
+    <body>
+        <a href="/menu" class="button-menu">
+            <img src="{{ url_for('static', filename='images/house_button.png') }}"/>
+        </a>
+
+        <h2 id="wave-display">VAGUE {{nb_wave}}</h2>
+        <button class="save-button">
+            <img src="{{ url_for('static', filename='images/save_button.png') }}">
+        </button>
+        <div id="save-notification" class="save-notif">SAVED !</div>
+        
+
+
+
+
+
+        <div class="board">
+            <img src="{{ url_for('static', filename='images/board.png') }}" class="board-img"/>
+
+            <button class="remove-button">
+                <img src="{{ url_for('static', filename='images/remove_button.png') }}"/>
+            </button>
+            <button class="repair-button">
+                <img src="{{ url_for('static', filename='images/repair_button.png') }}"/>
+            </button>
+            <button class="turn-button">
+                <img src="{{ url_for('static', filename='images/turn_button.png') }}"/>
+            </button>
+        </div>
+
+        <div class="plateau">
+            <div id="grid"></div>
+        </div>
+
+        <div class="shop">
+            <img src="{{ url_for('static', filename='images/shop.png') }}" class="shop-img"/>
+            <div class="budget">
+                <img src="{{ url_for('static', filename='images/money.png') }}"/>
+                <h3 id="gold-display">5000</h3>
+            </div>
+
+
+            <button class="fire-card-button">
+                <img src="{{ url_for('static', filename='images/fire_card2.png') }}"/>
+                <h3 id="price-fire">150</h3>
+            </button>
+
+            <button class="wall-card-button">
+                <img src="{{ url_for('static', filename='images/wall_card2.png') }}"/>
+                <h3 id="price-wall">150</h3>
+            </button>
+
+            <button class="poison-card-button">
+                <img src="{{ url_for('static', filename='images/poison_card2.png') }}"/>
+                <h3 id="price-poison">150</h3>
+            </button>
+
+            <button class="tresor-card-button">
+                <img src="{{ url_for('static', filename='images/tresor_off_card2.png') }}"/>
+            </button>
+
+            <button class="reinforced-wall-card-button">
+                <img src="{{ url_for('static', filename='images/reinforced_wall_card.png') }}"/>
+                <h3 id="price-reinforced">300</h3>
+            </button>
+
+            <button class="arbalette-card-button">
+                <img src="{{ url_for('static', filename='images/arbalette_card.png') }}"/>
+                <h3 id="price-arbalette">300</h3>
+            </button>
+
+
+            
+        </div>
+
+        <div class="deco">
+            <img src="{{ url_for('static', filename='images/cat.png') }}" class="chat"/>
+            <img src="{{ url_for('static', filename='images/zombie-cat.png') }}" class="zombie"/>
+        </div>
+
+        <div class="switch-ai">
+            <h1>EASY</h1>
+            <h3>HARD</h3>
+
+            <input type="checkbox" id="ai-switch" class="ai-checkbox">
+            <label class="switch" for="ai-switch">
+                <span class="slider"></span>
+            </label>
+
+            <img class="happycat" src="{{ url_for('static', filename='images/happycat.png') }}"/>
+            <img class="angrycat" src="{{ url_for('static', filename='images/angrycat.png') }}"/>
+        </div>
+
+
+        <button class="play-button">
+            <img src="{{ url_for('static', filename='images/play_button.png') }}"/>
+        </button>
+
+        <script src="{{ url_for('static', filename='js/game.js') }}"></script>
+
+
+        <div class="shop-shield"></div>
+        <div class="board-shield"></div>
+
+    </body>
+
+</html>

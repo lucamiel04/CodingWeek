@@ -1,0 +1,734 @@
+/* MAIN ----------------------------------------------------------------*/
+*
+{
+    box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  height: 100vh;
+  background-color: black;
+  background-size: cover;
+  background-position: center;
+  background-repeat: no-repeat;
+  overflow: hidden;
+}
+
+
+/*----------------------------------------------------------------------*/
+
+
+
+
+
+/*HORS ZONE ------------------------------------------------------------*/
+.button-menu
+{
+    position: absolute;
+    top: 40px;
+    left: 40px;
+    width: 70px;
+    height: 70px;
+    padding: 0; 
+    margin: 0; 
+    border: none; 
+    background: none; 
+    outline: none; 
+    cursor: pointer; 
+    display: inline-block;
+    overflow: hidden;
+    border-radius: 30%;
+}
+
+.button-menu img
+{
+    width: 100%;
+    transition: 0.3s ease;
+}
+
+.button-menu:hover img { 
+    filter: drop-shadow(0 0 8px rgba(255,255,255,0.8)); 
+} 
+
+.button-menu::before { 
+    content: ""; 
+    position: absolute; 
+    top: 0px; 
+    left: -120%; 
+    width: 120%; 
+    height: 100%; 
+    background: linear-gradient( 120deg, transparent 0%, rgba(255,255,255,0.4) 50%, transparent 100% ); 
+    opacity: 0; /* invisible au repos */
+    transition: 0.5s ease; 
+    pointer-events: none; 
+    z-index: 3;
+} 
+
+.button-menu:hover::before { 
+    left: 100%; 
+    opacity: 1;
+}
+
+.save-container {
+    position: absolute;
+    top: 120px;
+    left: 40px;
+}
+
+
+
+.save-button
+{
+    position: absolute;
+    top: 120px;
+    left: 40px;
+    width: 70px;
+    height: 70px;
+    padding: 0; 
+    margin: 0; 
+    border: none; 
+    background: none; 
+    outline: none; 
+    cursor: pointer; 
+    display: inline-block;
+    overflow: hidden;
+    border-radius: 30%;
+}
+
+.save-button img
+{
+    width: 100%;
+    transition: 0.3s ease;
+}
+
+.save-button:hover img { 
+    filter: drop-shadow(0 0 8px rgba(255,255,255,0.8)); 
+} 
+
+.save-button::before { 
+    content: ""; 
+    position: absolute; 
+    top: 0px; 
+    left: -120%; 
+    width: 120%; 
+    height: 100%; 
+    background: linear-gradient( 120deg, transparent 0%, rgba(255,255,255,0.4) 50%, transparent 100% ); 
+    opacity: 0; /* invisible au repos */
+    transition: 0.5s ease; 
+    pointer-events: none; 
+    z-index: 3;
+} 
+
+.save-button:hover::before { 
+    left: 100%; 
+    opacity: 1;
+}
+
+.save-notif {
+    position: absolute;
+    top: 160px;
+    left: 130px;
+    transform: translateY(-50%);
+    padding: 0;
+    width: 100px;
+    font-family: "Orbitron", "Eurostile", "Bank Gothic", "Agency FB", sans-serif;
+    color: #ffffff;
+    font-weight: bold;
+    font-size: 20px;
+    opacity: 0;
+    transition: opacity 0.3s ease;
+    pointer-events: none;
+}
+
+.save-notif.show {
+    opacity: 1;
+}
+
+
+
+
+
+h2
+{
+    font-family: "Orbitron", "Eurostile", "Bank Gothic", "Agency FB", sans-serif;
+    color: #ffffff;
+    font-size: 50px;
+    position: absolute;
+    top: -10px;
+    left: 50%;
+    transform: translateX(-50%);
+    text-shadow: 0 0 10px #fff;
+}
+
+
+.play-button
+{
+    position: absolute;
+    bottom: 50px;
+    right: 380px;
+    width: 90px;
+    height: 100px;
+    padding: 0; 
+    margin: 0; 
+    border: none; 
+    background: none; 
+    outline: none; 
+    cursor: pointer; 
+    display: inline-block;
+    overflow: hidden;
+    border-radius: 20%
+}
+
+.play-button img
+{
+    width: 100%;
+    transition: 0.3s ease;
+}
+
+.play-button:hover img { 
+    filter: drop-shadow(0 0 8px rgba(255,255,255,0.8)); 
+} 
+
+.play-button::before { 
+    content: ""; 
+    position: absolute; 
+    top: 0px; 
+    left: -120%; 
+    width: 120%; 
+    height: 100%; 
+    background: linear-gradient( 120deg, transparent 0%, rgba(255,255,255,0.4) 50%, transparent 100% ); 
+    opacity: 0; /* invisible au repos */
+    transition: 0.5s ease; 
+    pointer-events: none; 
+    z-index: 3;
+} 
+
+.play-button:hover::before { 
+    left: 100%; 
+    opacity: 1;
+}
+/*----------------------------------------------------------------------*/
+
+
+
+
+
+/*BOARD ----------------------------------------------------------------*/
+.board
+{
+    position: absolute;
+    height: 240px;
+    width: auto;
+    top: 180px;
+    left: 300px;
+}
+
+.board-img
+{
+    height: 100%;
+    width: auto;
+}
+
+
+.board button
+{
+    padding: 0; 
+    margin: 0; 
+    border: none; 
+    background: none; 
+    outline: none; 
+    cursor: pointer; 
+    display: inline-block;
+    position: absolute;
+    height: 70px;
+    width: 70px;
+    overflow: hidden;
+    border-radius: 50%;
+    z-index: 5;
+}
+
+.board button img
+{
+    height: 100%;
+    width: auto;
+    transition: 0.3s ease;
+}
+
+.remove-button
+{
+    position: relative;
+    top: 5px;
+    left: 11px;
+}
+
+.repair-button
+{
+    position: relative;
+    top: 83px;
+    left: 11px;
+}
+
+.turn-button
+{
+    position: relative;
+    top: 165px;
+    left: 10px;
+}
+
+.board button:hover img { 
+    filter: drop-shadow(0 0 8px rgba(255,255,255,0.8)); 
+    left: -1px;
+} 
+
+.board button::before { 
+    content: ""; 
+    position: absolute; 
+    top: 0px; 
+    left: -120%; 
+    width: 120%; 
+    height: 100%; 
+    background: linear-gradient( 120deg, transparent 0%, rgba(255,255,255,0.4) 50%, transparent 100% ); 
+    opacity: 0; /* invisible au repos */
+    transition: 0.5s ease; 
+    pointer-events: none; 
+    z-index: 3;
+} 
+
+.board button:hover::before { 
+    left: 100%; 
+    opacity: 1;
+}
+
+
+
+.board-shield {
+    position: absolute;
+    top: 180px;
+    left: 300px;
+    height: 235px;
+    width: 90px; 
+
+    background-image: url("../images/board.png");
+    background-size: cover;
+    background-repeat: no-repeat;
+
+    opacity: 0.4;           
+    filter: grayscale(100%); 
+
+    pointer-events: auto;  
+    display: none;        
+    z-index: 9999;        
+}
+
+/*----------------------------------------------------------------------*/
+
+
+
+
+
+/*PLATEAU --------------------------------------------------------------*/
+#grid {
+    position: absolute;
+    top: 55%;
+    left: 50%;
+    transform: translate(-50%,-50%);
+    display: grid;
+    grid-template-columns: repeat(15, 1fr);
+    grid-template-rows: repeat(15, 1fr);
+    width: 500px;
+    height: 500px;
+}
+
+.cell {
+    position: relative;
+    border: 1px solid #ffffff; 
+    box-sizing: border-box; 
+    background-image: url("../static/images/default_tile.png"); 
+    background-size: cover; 
+    background-position: center;
+    cursor: pointer;
+}
+
+.cell:hover
+{
+    filter: drop-shadow(0 0 8px rgba(255, 255, 255, 0.948)); 
+}
+
+.enemy-layer {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    background-size: cover;
+    background-position: center;
+    pointer-events: none; /* important : ne bloque pas les clics */
+}
+
+.cell.reinforced {
+    filter: grayscale(100%) contrast(1.2);
+}
+
+
+/*----------------------------------------------------------------------*/
+
+
+
+
+
+/*SHOP ----------------------------------------------------------------*/
+.shop
+{
+    position: absolute;
+    height: 450px;
+    width: auto;
+    top: 30px;
+    right: 0px;
+}
+
+.shop-img
+{
+    height: 100%;
+    width: auto;
+}
+
+.shop button
+{
+    padding: 0; 
+    margin: 0; 
+    border: none; 
+    background: none; 
+    outline: none; 
+    cursor: pointer; 
+    display: inline-block;
+    position: absolute;
+    height: 140px;
+    width: auto;
+    overflow: hidden;
+    z-index: 5;
+}
+
+.shop button img
+{
+    height: 100%;
+    width: auto;
+}
+
+.fire-card-button
+{
+    position: absolute;
+    top: 20px;
+    left: 20px;
+}
+
+.wall-card-button
+{
+    position: absolute;
+    top: 20px;
+    right: 5px;
+}
+
+.poison-card-button
+{
+    position: absolute;
+    top: 155px;
+    left: 20px;
+}
+
+.tresor-card-button
+{
+    position: absolute;
+    top: 290px;
+    left: 20px;
+}
+
+.reinforced-wall-card-button {
+    position: absolute;
+    top: 155px;
+    right: 5px;
+}
+
+
+.arbalette-card-button {
+    position: absolute;
+    top: 290px;
+    right: 5px;
+}
+
+
+
+
+
+.shop button:hover img { 
+    filter: drop-shadow(0 0 8px rgba(255,255,255,0.8)); 
+    left: -1px;
+} 
+
+.shop button::before { 
+    content: ""; 
+    position: absolute; 
+    top: 0px; 
+    left: -120%; 
+    width: 120%; 
+    height: 100%; 
+    background: linear-gradient( 120deg, transparent 0%, rgba(255,255,255,0.4) 50%, transparent 100% ); 
+    opacity: 0; /* invisible au repos */
+    transition: 0.5s ease; 
+    pointer-events: none; 
+    z-index: 3;
+} 
+
+.shop button:hover::before { 
+    left: 100%; 
+    opacity: 1;
+}
+
+.shop button h3
+{
+    font-family: "Orbitron", "Eurostile", "Bank Gothic", "Agency FB", sans-serif;
+    color: #ffffff;
+    font-size: 30px;
+    position: absolute;
+    top: 65px;
+    left: 50%;
+}
+
+.shop h1
+{
+    font-family: "Orbitron", "Eurostile", "Bank Gothic", "Agency FB", sans-serif;
+    color: #ffffff;
+    font-size: 70px;
+    position: absolute;
+    top: 145px;
+    right: 45px;
+    z-index: 6;
+}
+
+.budget {
+    position: absolute;
+    top: -20px;
+    right: 10px;
+
+    display: flex;          /* place image + texte côte à côte */
+    align-items: center;    /* aligne verticalement */
+    gap: 5px;              /* espace entre image et texte */
+
+    height: 25px;
+    width: auto;
+}
+
+.budget img {
+    height: 100%;
+    width: auto;
+}
+
+.budget h3 {
+    font-family: "Orbitron", "Eurostile", "Bank Gothic", "Agency FB", sans-serif;
+    color: #ffffff;
+    font-size: 20px;
+    margin: 0;              /* retire les marges par défaut */
+    position: static;       /* enlève l'absolu pour laisser flex gérer */
+}
+
+
+.fire-card-button.glow img {
+    filter: drop-shadow(0 0 12px rgb(255, 81, 0)) brightness(1.3);
+    transition: 0.3s;
+}
+
+.poison-card-button.glow img {
+    filter: drop-shadow(0 0 12px rgb(0, 255, 30)) brightness(1.3);
+    transition: 0.3s;
+}
+
+.reinforce-wall-card-button.glow img {
+    filter: drop-shadow(0 0 12px rgb(145, 145, 145)) brightness(1.3);
+    transition: 0.3s;
+}
+
+
+.wall-card-button.glow img {
+    filter: drop-shadow(0 0 12px rgb(255, 191, 0)) brightness(1.3);
+    transition: 0.3s;
+}
+
+
+.arbalette-card-button.glow img {
+    filter: drop-shadow(0 0 12px rgb(0, 21, 255)) brightness(1.3);
+    transition: 0.3s;
+}
+
+
+
+
+
+
+.shop-shield {
+    position: absolute;
+    top: 30px;
+    right: 0px;
+    width: 250px;
+    height: 450px;
+
+   
+    background-image: url("../images/shop.png");
+    background-size: cover;
+    background-repeat: no-repeat;
+
+    opacity: 0.5;
+    filter: grayscale(100%);
+
+    pointer-events: auto;
+
+    display: none;
+
+    z-index: 10;
+}
+
+
+
+/*----------------------------------------------------------------------*/
+
+
+
+
+
+
+
+/* SWITCH-IA ------------------------------------------------------------*/
+
+.switch-ai {
+    position: absolute;
+    bottom: 190px;
+    right: 370px;
+    height: 50px;
+}
+
+/* Images */
+.switch-ai img {
+    height: 100%;
+    width: auto;
+    margin-left: 10px;
+    margin-right: -5px;
+    transition: 0.3s;
+    position: relative;
+}
+
+/* Glow par défaut (switch OFF) */
+.switch-ai .happycat {
+    filter: drop-shadow(0 0 10px #fff) brightness(1.4);
+}
+
+/* Quand switch ON → enlever le glow */
+.switch-ai .ai-checkbox:checked ~ .happycat {
+    filter: none;
+}
+
+/* Glow par défaut (switch OFF) */
+.switch-ai .angrycat {
+    filter: none;
+}
+
+/* Quand switch ON → enlever le glow */
+.switch-ai .ai-checkbox:checked ~ .angrycat {
+
+    filter: drop-shadow(0 0 10px #fff) brightness(1.4);
+}
+
+/* Switch */
+.switch {
+    position: absolute;
+    display: inline-block;
+    right: 15px;
+    bottom: -35px;
+    width: 80px;
+    height: 34px;
+}
+
+.ai-checkbox {
+    /* on cache la checkbox */
+    position: absolute;
+    opacity: 0;
+}
+
+/* Fond du switch */
+.slider {
+    position: absolute;
+    cursor: pointer;
+    top: 0;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    background-color: #4CAF50;
+    transition: 0.4s;
+    border-radius: 34px;
+}
+
+/* Le rond */
+.slider:before {
+    position: absolute;
+    content: "";
+    height: 26px;
+    width: 26px;
+    left: 4px;
+    bottom: 4px;
+    background-color: white;
+    transition: 0.4s;
+    border-radius: 50%;
+}
+
+/* Switch ON */
+.ai-checkbox:checked + .switch .slider {
+    background-color: #d91d1d;
+}
+
+.ai-checkbox:checked + .switch .slider:before {
+    transform: translateX(45px);
+}
+
+
+
+.switch-ai h1 { 
+    font-family: "Orbitron", "Eurostile", "Bank Gothic", "Agency FB", sans-serif; 
+    color: #ffffff; 
+    font-size: 15px; 
+    position: absolute; 
+    top: -30px; 
+    left: 19.5px; 
+} 
+
+.switch-ai h3 { 
+    font-family: "Orbitron", "Eurostile", "Bank Gothic", "Agency FB", sans-serif; 
+    color: #ffffff; 
+    font-size: 15px; 
+    position: absolute; 
+    top: -37px; 
+    right: 8px; 
+}
+/*----------------------------------------------------------------------*/
+
+
+
+
+
+/*DECO ------------------------------------------------------------------*/
+.chat
+{
+    position: absolute;
+    bottom: -155px;
+    left: -180px;
+    width: 500px;
+    margin:auto;
+    opacity: 0.8;
+}
+
+.zombie
+{
+    position: absolute;
+    bottom: -155px;
+    right: -200px;
+    width: 500px;
+    margin:auto;
+    opacity: 0.8;
+}
+/*----------------------------------------------------------------------*/

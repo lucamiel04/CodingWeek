@@ -1,0 +1,367 @@
+@startuml
+
+package "Model" {
+
+    class GameManager implements WaveObserver,GameEnemyObserver {
+        - dungeon : Dungeon
+        - nb_wave : int
+        - currentWave : Wave
+        - gold : int
+        - strategy : IaStrategy
+        - calculator : ScoreCalculator
+        - score : int
+        - observers : List<Observer>
+
+        + getEnemySpawners() : list<tuple<int>>
+        + setEnemySpawners(enemy_spawners:list<tuple<int>>)
+        + addEnemySpawner()
+        + newWave(strategy : IaStrategy)
+        + getEnemies() : list<GameEnemy>
+        + getGridDimensions() : tuple<int>
+        + updateSimulation()
+        + getWave() : Wave
+        + setWaveNumber(wave_number:int)
+        + clearWave()
+        + isTreasurePlaced() : bool
+        + gameOver() : bool
+        + victory() : bool
+        + setStrategy(strategy : IaStrategy)
+        + getCost(s:Structure) : int
+        + addStructure(s:Structure) : bool
+        + getRepairCost(wall:Wall) : int
+        + deleteStructure(pos:tuple<int>) : bool
+        + repairWall(pos:tuple<int>) : bool
+        + getStruct(pos:tuple<int>) : List<Structure>
+        + getGrid() : List<Structure>
+        + getScore() : int
+        + setScore()
+        + getWaveNumber() : int
+        + getGold() : int
+        + setGold()
+        + addObserver(o:Observer)
+        + notifyObservers(event:int)
+        + setNbWave()
+    }
+
+    class ScoreCalculator{
+        + compute_score(nb_wave:int, strategy:IaStrategy) : int
+    }
+
+    GameManager o-- ScoreCalculator
+
+    class Dungeon implements ArrowGeneratorObserver, StructureDestructionObserver {
+        - width : int
+        - length : int
+        - structures : List<Structure>
+
+        + getWidth() : int
+        + getLength() : int
+        + getStructures() : List<Structure>
+        + getGridDimensions() : tuple<int>
+        + isEmpty(pos:tuple<int>) : bool
+        + addStructure(s:Structure) : bool
+        + deleteStructure(pos:tuple<int>) : bool
+        + isTreasurePlaced() : bool
+        + repairWall(pos:tuple<int>) : bool
+        + getStruct(pos:tuple<int>) : List<Structure>
+        + updateStructure()
+        + shoot_arrow(arrow:ArrowMovingTrap)
+        + arrow_wants_to_move(arrow:ArrowMovingTrap, new_pos:tuple<int>)
+        + structure_destroyed(struct:Structure)
+        + getGrid() : List<Structure>
+    }
+
+    abstract class Structure {
+        - cost : int
+        - pos : tuple<int>
+        + get_cost() : int
+        + get_pos() : tuple<int>
+        + set_pos(pos:tuple<int>)
+    }
+
+    Dungeon *-- Structure
+
+    class Treasure extends Structure{
+    }
+
+    abstract class Trap extends Structure {
+        - damage : int
+        - state : StateEnemy
+        - cooldown : int
+        - cooldownCounter : int
+
+        + get_damage() : int
+        + get_state() : StateEnemy
+        + is_ready() : bool
+        + update_cooldown()
+        + reset_cooldown()
+        + update()
+    }
+
+    abstract class MovingTrap extends Trap{
+        - direction : String
+        - range : int
+        - destruction_observers : List<StructureDestructionObserver>
+        + get_direction() : str
+        + get_range() : int
+        + add_destruction_observer(o:StructureDestructionObserver)
+        + notify_structure_destroyed()
+    }
+
+    MovingTrap --> StructureDestructionObserver
+
+    class ArrowMovingTrap extends MovingTrap{
+        - state : StateEnemy
+        - movement_observers : List<ArrowMovementObserver>
+        + setState(state : StateEnemy)
+        + getState() : StateEnemy
+        + add_movement_observer(o:ArrowMovementObserver)
+        + notify_wants_to_move(new_pos:tuple<int>)
+    }
+
+    interface ArrowMovementObserver {
+        + arrow_wants_to_move(arrow:ArrowMovingTrap, new_pos:tuple<int>)
+    }
+
+    ArrowMovingTrap --> ArrowMovementObserver
+
+    class FireTrap extends Trap
+    class PoisonTrap extends Trap
+
+    abstract class Wall extends Structure {
+        - hp : int
+        - maxHP : int
+        - observers : List<StructureDestructionObserver>
+        + apply_damage(damage:int)
+        + get_max_hp() : int
+        + is_destroyed() : bool
+        + add_destruction_observer(o:StructureDestructionObserver)
+        + notify_structure_destroyed()
+        + get_hp() : int
+    }
+
+    Wall --> StructureDestructionObserver
+
+    abstract class ActiveWall extends Wall{
+        - cooldown : int
+        - cooldownCounter : int
+        + is_ready() : bool
+        + update_cooldown()
+        + reset_cooldown()
+        + update()
+    }
+    class ArrowGenerator extends ActiveWall {
+        - range : int
+        - direction : String
+        - observers : List<ArrowGeneratorObserver>
+
+        + get_direction() : str
+        + setDirection(direction:str)
+        + add_observer(o:ArrowGeneratorObserver)
+        + notify_shoot_arrow(arrow : ArrowMovingTrap)
+        + spawn_arrows() : ArrowMovingTrap
+        + update()
+    }
+
+    interface ArrowGeneratorObserver {
+        + shoot_arrow(arrow : ArrowMovingTrap)
+    }
+
+    interface StructureDestructionObserver {
+        + structureDestroyed(struct : Structure)
+    }
+
+    ArrowGenerator --> ArrowGeneratorObserver
+
+    class BasicWall extends Wall
+    class ReinforcedWall extends Wall
+
+    class Wave implements GameEnemyObserver {
+        - strategy : IaStrategy
+        - nb_wave : int
+        - enemies : List<GameEnemy>
+        - observers : List<WaveObserver>
+
+        + getEnemies(num_updates:int) : List<GameEnemy>
+        + enemyDied(enemy:GameEnemy)
+        + createWave(enemy_spawners:list<tuple<int>>)
+        + clearWave()
+    }
+
+    abstract class GameEnemy implements StateObserver{
+        - hp : int
+        - ap : int
+        - state : StateEnemy
+        - immunity : StateEnemy
+        - pos : tuple<int>
+        - observers : List<GameEnemyObserver>
+
+        + applyDamage(damage:int)
+        + setState(state : StateEnemy) : bool
+        + getState() : StateEnemy
+        + getHp() : int
+        + getAp() : int
+        + getPos() : tuple<int>
+        + setPos(pos:tuple<int>)
+        + getImmunity() : StateEnemy
+        + update()
+        + addObserver(o:GameEnemyObserver)
+        + notifyEnemyDied()
+        + stateFinished()
+    }
+
+    interface GameEnemyObserver{
+        + enemyDied(enemy:GameEnemy)
+    }
+
+    GameEnemy --> GameEnemyObserver
+
+    class ZombieCat extends GameEnemy
+    class FireCat extends GameEnemy
+    class Cat extends GameEnemy
+
+   abstract class StateEnemy {
+        - duration : int
+        - damage : int
+        - observers : List<StateObserver>
+        + getDamage()
+        + update()
+        + addObserver(o:StateObserver)
+        + notifyStateFinished()
+   }
+
+   interface StateObserver {
+        + stateFinished()
+   }
+
+   class BurntState extends StateEnemy
+   class PoisonedState extends StateEnemy
+   class NeutralState extends StateEnemy
+
+   StateEnemy --> StateObserver
+   StateEnemy --o GameEnemy
+
+}
+
+package "AI" {
+
+    abstract class IaStrategy {
+        + next_pos(e:GameEnemy, d:Dungeon) : tuple<int>
+        + get_difficulty_coefficient() : float
+    }
+
+    class FearStrategy extends IaStrategy
+    class NeutralStrategy extends IaStrategy
+}
+
+package "Factory" {
+
+    abstract class EnemyCreator {
+        - nbWave : int
+        + create() : GameEnemy
+    }
+
+    class ZombieCatCreator extends EnemyCreator
+    class FireCatCreator extends EnemyCreator
+    class CatCreator extends EnemyCreator
+
+}
+
+package "View" {
+
+    class GameView {
+        + display(model:GameManager)
+        + update(model:GameManager, event:int)
+    }
+}
+
+package "Controller" {
+    class GameController {
+        - model : GameManager
+        - view : GameView
+        - id : int
+        - username : String
+        - isSimulationRunning : bool
+
+        + placeStructure(structure_type:String, position:tuple<int>, direction:String) : bool
+        + isTreasurePlaced() : bool
+        + setView(view:GameView)
+        + getScore() : int
+        + getCost(structure_type:String) : int
+        + removeStructure(position:tuple<int>) : bool
+        + repairWall(position:tuple<int>) : bool
+        + setSimulationState(state:bool)
+        + startWave()
+        + isTreasurePlaced() : bool
+        + update()
+        + setStrategy(strat:IaStrategy)
+        + getGrid() : List
+        + getGold() : int
+        + saveGame() : bool
+        + loadGame(id:int) : bool
+        + getRepairCost(position:tuple<int>) : int
+        + getWaveNumber() : int
+        + setStructureDirection(position:tuple<int>, direction:str) : bool
+    }
+}
+
+package "Observer" {
+    interface Observer {
+        + update(model:GameManager)
+    }
+
+    GameView ..|> Observer
+}
+
+package "Save"{
+    class GameSaver{
+        + save(game:GameManager, username:String, game_id:int) : bool
+        + load(username:String, game_id:int) : GameManager
+    }
+}
+
+package "Database"{
+    class UserData{
+        - username : String
+        - password : String
+        
+        + __init__(username:String, password:String)
+        + check_password(password:String) : bool
+    }
+    
+    class GameHistory{
+        - game_id : int
+        - username : String
+        - nb_wave : int
+        - gold : int
+        - score : int
+        
+        + __init__(game_id:int, username:String, nb_wave:int, gold:int, score:int)
+    }
+    
+    class Structures{
+        - structure_id : int
+        - game_id : int
+        - structure_type : String
+        - position_x : int
+        - position_y : int
+        - hp_left : int
+        - direction : String
+    }
+    
+    GameHistory "1" --> "1..*" Structures : contains
+    UserData "1" --> "0..*" GameHistory : has
+}
+
+GameController --> GameManager
+GameController --> GameView
+GameController --> GameSaver
+GameSaver --> Database
+GameManager o-- Dungeon
+GameManager o-- Wave
+Wave o-- GameEnemy
+GameManager --> IaStrategy
+GameManager --> Observer
+GameManager --> EnemyCreator
+
+@enduml

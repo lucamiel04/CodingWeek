@@ -1,0 +1,169 @@
+@startuml Sauvegarde et chargement d'une partie
+actor Joueur
+participant "GameController" as GC
+participant "GameSaver" as GS
+participant "SessionLocal\n(Database)" as DB
+participant "GameManager" as GM
+participant "Structure" as S
+
+== Sauvegarde ==
+
+Joueur -> GC: Demande sauvegarde
+GC -> GS: save(game, username, game_id)
+activate GS
+
+GS -> DB: SessionLocal()
+activate DB
+DB --> GS: session
+
+GS -> DB: query(Structures).filter_by(game_id)
+GS -> DB: delete()
+note right: Suppression ancienne sauvegarde
+
+GS -> DB: query(GameHistory).filter_by(game_id)
+GS -> DB: delete()
+
+GS -> DB: query(EnemySpawners).filter_by(game_id)
+GS -> DB: delete()
+
+GS -> GM: getWaveNumber()
+GM --> GS: nb_wave
+
+GS -> GM: getGold()
+GM --> GS: gold
+
+GS -> GM: getScore()
+GM --> GS: score
+
+GS -> DB: add(GameHistory(...))
+note right
+    game_id, username,
+    nb_wave, gold, score
+end note
+
+GS -> GM: getGrid()
+GM --> GS: structures[]
+
+loop Pour chaque structure (idx, struct)
+    GS -> S: type(struct).__name__
+    S --> GS: structure_type
+    
+    alt Structure a des HP
+        GS -> S: get_hp()
+        S --> GS: hp
+    end
+    
+    alt Structure a direction
+        GS -> S: getattr(struct, "direction")
+        S --> GS: direction
+    end
+    
+    GS -> DB: add(Structures(...))
+    note right
+        structure_id, game_id,
+        structure_type, position_x,
+        position_y, hp_left, direction
+    end note
+end
+
+GS -> GM: getEnemySpawners()
+GM --> GS: spawners[]
+
+loop Pour chaque spawner
+    GS -> DB: add(EnemySpawners(...))
+    note right
+        game_id, spawner_id,
+        position_x, position_y
+    end note
+end
+
+GS -> DB: commit()
+GS -> DB: close()
+deactivate DB
+
+GS --> GC: True
+deactivate GS
+
+== Chargement ==
+
+Joueur -> GC: Demande chargement
+GC -> GS: load(username, game_id)
+activate GS
+
+GS -> DB: SessionLocal()
+activate DB
+DB --> GS: session
+
+GS -> DB: query(GameHistory).filter_by(username)
+DB --> GS: histories[]
+
+GS -> GS: Chercher history\navec game_id correspondant
+
+alt History non trouvé
+    GS --> GC: None
+else History trouvé
+    GS -> GM: new GameManager()
+    activate GM
+    GM --> GS: game
+    
+    GS -> GM: setWaveNumber(history.nb_wave)
+    GS -> GM: setGold(history.gold)
+    GS -> GM: setScore(history.score)
+    
+    GS -> DB: query(Structures).filter_by(game_id)
+    DB --> GS: structures[]
+    
+    loop Pour chaque structure DB
+        GS -> GS: cls = STRUCTURE_FACTORY[type]
+        
+        note right of GS
+            Factory mapping :
+            "ArrowMovingTrap" -> ArrowMovingTrap
+            "ReinforcedWall" -> ReinforcedWall
+            "BasicWall" -> BasicWall
+            etc.
+        end note
+        
+        GS -> S: new Structure(pos)
+        activate S
+        S --> GS: instance
+        
+        alt Structure a des HP sauvegardés
+            GS -> S: get_max_hp()
+            S --> GS: max_hp
+            
+            GS -> GS: damage = max_hp - hp_left
+            
+            alt damage > 0
+                GS -> S: apply_damage(damage)
+            end
+        end
+        
+        GS -> S: get_cost()
+        S --> GS: cost
+        deactivate S
+        
+        GS -> GM: setGold(gold + cost)
+        note right: Ajout temporaire pour\ncompenser la déduction\nlors de addStructure
+        
+        GS -> GM: addStructure(instance)
+    end
+    
+    GS -> DB: query(EnemySpawners).filter_by(game_id)
+    DB --> GS: spawners[]
+    
+    GS -> GS: Reconstruire liste spawners
+    GS -> GM: setEnemySpawners(spawners)
+    
+    GS -> DB: close()
+    deactivate DB
+    
+    GS --> GC: game
+    deactivate GM
+end
+
+deactivate GS
+
+GC --> Joueur: Partie chargée
+
+@enduml

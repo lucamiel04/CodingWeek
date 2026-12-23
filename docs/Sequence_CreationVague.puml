@@ -1,0 +1,92 @@
+@startuml Création d'une nouvelle vague
+participant "GameController" as GC
+participant "GameManager" as GM
+participant "Wave" as W
+participant "CatCreator" as CC
+participant "ZombieCatCreator" as ZCC
+participant "FireCatCreator" as FCC
+participant "GameEnemy" as Enemy
+
+GC -> GM: newWave(strategy)
+activate GM
+
+GM -> GM: _strategy = strategy
+GM -> W: new Wave(strategy, nb_wave, enemy_spawners)
+activate W
+
+W -> W: _nb_wave = nb_wave
+W -> W: _strategy = strategy
+W -> W: createWave(enemy_spawners)
+
+W -> CC: new CatCreator(nb_wave)
+activate CC
+CC --> W: catCreator
+deactivate CC
+
+W -> ZCC: new ZombieCatCreator(nb_wave)
+activate ZCC
+ZCC --> W: zombieCatCreator
+deactivate ZCC
+
+W -> FCC: new FireCatCreator(nb_wave)
+activate FCC
+FCC --> W: fireCatCreator
+deactivate FCC
+
+loop Pour chaque enemy_spawner
+    alt nb_wave < 3
+        loop 5 + 2 * nb_wave fois
+            W -> CC: create(enemy_spawner)
+            activate CC
+            CC -> Enemy: new CatEnemy(pos)
+            activate Enemy
+            Enemy --> CC: enemy
+            CC --> W: enemy
+            deactivate CC
+            
+            W -> Enemy: addObserver(self)
+            deactivate Enemy
+            
+            W -> W: _enemies.append(enemy)
+        end
+    else nb_wave < 6
+        loop 3 + 2 * nb_wave fois
+            W -> CC: create(enemy_spawner)
+            CC --> W: catEnemy
+            W -> W: _enemies.append(catEnemy)
+        end
+        loop nb_wave fois
+            W -> ZCC: create(enemy_spawner)
+            ZCC --> W: zombieCatEnemy
+            W -> W: _enemies.append(zombieCatEnemy)
+        end
+    else nb_wave >= 6
+        loop 2 + nb_wave fois
+            W -> CC: create(enemy_spawner)
+            CC --> W: catEnemy
+            W -> W: _enemies.append(catEnemy)
+        end
+        loop nb_wave fois
+            W -> ZCC: create(enemy_spawner)
+            ZCC --> W: zombieCatEnemy
+            W -> W: _enemies.append(zombieCatEnemy)
+        end
+        loop nb_wave // 2 fois
+            W -> FCC: create(enemy_spawner)
+            FCC --> W: fireCatEnemy
+            W -> W: _enemies.append(fireCatEnemy)
+        end
+    end
+end
+
+W --> GM: wave
+deactivate W
+
+GM -> GM: _current_wave = wave
+GM -> GM: _nb_wave += 1
+GM -> GM: _num_updates = 0
+
+GM --> GC: void
+deactivate GM
+
+@enduml

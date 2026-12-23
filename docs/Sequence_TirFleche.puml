@@ -1,0 +1,143 @@
+@startuml Tir de flèche avec propagation d'état
+participant "ArrowGenerator" as AG
+participant "Dungeon" as D
+participant "ArrowMovingTrap" as Arrow
+participant "Trap" as Trap
+participant "GameEnemy" as Enemy
+participant "StateEnemy" as State
+
+-> AG: update()
+activate AG
+
+AG -> AG: is_ready()
+
+alt Cooldown terminé
+    AG -> AG: spawn_arrows()
+    
+    AG -> AG: Calculer position spawn\n(1 case dans direction)
+    
+    note right of AG
+        Si direction = "up": (x, y-1)
+        Si direction = "down": (x, y+1)
+        Si direction = "left": (x-1, y)
+        Si direction = "right": (x+1, y)
+    end note
+    
+    AG -> Arrow: new ArrowMovingTrap(direction, range, spawn_pos)
+    activate Arrow
+    Arrow --> AG: arrow
+    
+    AG -> AG: notify_shoot_arrow(arrow)
+    
+    loop Pour chaque observer
+        AG -> D: shoot_arrow(arrow)
+        activate D
+        
+        D -> D: _in_bounds(spawn_pos)
+        
+        D -> D: _find_by_pos(spawn_pos)
+        D --> D: structures_at_pos
+        
+        alt Mur à la position
+            D --> AG: void (flèche non créée)
+        else Pas de mur
+            loop Pour chaque structure
+                alt Structure est Trap avec état non neutre
+                    D -> Trap: get_state()
+                    activate Trap
+                    Trap --> D: state
+                    deactivate Trap
+                    
+                    D -> Arrow: set_state(state)
+                    activate Arrow
+                    Arrow -> Arrow: self.state = state
+                    Arrow --> D: void
+                    deactivate Arrow
+                    
+                    note right of Arrow
+                        La flèche hérite de l'état
+                        du piège (poison, feu)
+                    end note
+                end
+            end
+            
+            D -> Arrow: add_movement_observer(self)
+            D -> D: _structures.append(arrow)
+        end
+        
+        D --> AG: void
+        deactivate D
+    end
+    
+    AG -> AG: reset_cooldown()
+else Cooldown en cours
+    AG -> AG: update_cooldown()
+end
+
+deactivate AG
+
+... À chaque update de la simulation ...
+
+-> Arrow: update()
+activate Arrow
+
+Arrow -> Arrow: range -= 1
+
+alt range <= 0
+    Arrow -> Arrow: notify_structure_destroyed()
+    note right: Flèche détruite
+else range > 0
+    Arrow -> Arrow: Calculer new_pos\nselon direction
+    
+    loop Pour chaque movement_observer
+        Arrow -> D: arrow_wants_to_move(arrow, new_pos)
+        activate D
+        
+        D -> D: _find_by_pos(new_pos)
+        D --> D: structures
+        
+        alt Mur ou hors limites
+            D -> D: deleteStructure(arrow.pos)
+            D --> Arrow: void (flèche détruite)
+        else Ennemi présent
+            D -> Enemy: applyDamage(arrow.damage)
+            activate Enemy
+            Enemy -> Enemy: _hp -= 25
+            
+            alt hp <= 0
+                Enemy -> Enemy: notifyEnemyDied()
+            end
+            deactivate Enemy
+            
+            alt Flèche a un état
+                Arrow -> Arrow: get_state()
+                Arrow --> D: state
+                
+                D -> Enemy: setState(state)
+                activate Enemy
+                
+                alt Pas d'immunité
+                    Enemy -> State: new State()
+                    activate State
+                    State --> Enemy: state
+                    deactivate State
+                    Enemy -> Enemy: _state = state
+                end
+                
+                deactivate Enemy
+            end
+            
+            D -> D: deleteStructure(arrow.pos)
+            D --> Arrow: void (flèche détruite)
+        else Case vide
+            Arrow -> Arrow: pos = new_pos
+            D --> Arrow: void
+        end
+        
+        deactivate D
+    end
+end
+
+deactivate Arrow
+
+@enduml

@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+
+<html>
+
+
+
+    <head>
+        <meta charset="utf-8">
+        <link rel="icon" href="{{ url_for('static', filename='icons/logo.png') }}">
+        <title>Menu | DungeonManager</title>
+        <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+        <link rel="stylesheet" href="{{ url_for('static', filename='css/menu.css') }}">
+    </head>
+
+
+
+
+    <body>
+
+        <img src="{{ url_for('static', filename='images/ar2.png') }}" class="chats"/>
+        <img src="{{ url_for('static', filename='images/ar3.png') }}" class="accueil"/>
+
+        <div class="button-container">
+            <a href="/game" class="button">
+                <img src="{{ url_for('static', filename='images/game_button.png') }}"/>
+            </a>
+            <a href="/replay" class="button">
+                <img src="{{ url_for('static', filename='images/replay_button.png') }}"/>
+            </a>
+            <a href="/tuto" class="button">
+                <img src="{{ url_for('static', filename='images/tuto_button.png') }}"/>
+            </a>
+        </div>
+
+        <div class="deco">
+            <img src="{{ url_for('static', filename='images/deco1.png') }}" class="fleche-left"/>
+            <img src="{{ url_for('static', filename='images/deco1.png') }}" class="fleche-right"/>
+            <img src="{{ url_for('static', filename='images/deco2.png') }}" class="triple-fleche-left"/>
+            <img src="{{ url_for('static', filename='images/deco2.png') }}" class="triple-fleche-right"/>
+            <img src="{{ url_for('static', filename='images/deco3.png') }}" class="violet-up"/>
+            <img src="{{ url_for('static', filename='images/deco3.png') }}" class="violet-right"/>
+            <img src="{{ url_for('static', filename='images/deco3.png') }}" class="violet-down"/>
+            <img src="{{ url_for('static', filename='images/deco3.png') }}" class="violet-left"/>
+        </div>
+
+    </body>
+
+</html>

@@ -1,0 +1,72 @@
+@startuml Placement d'une structure
+actor Joueur
+participant "GameController" as GC
+participant "GameManager" as GM
+participant "Dungeon" as D
+participant "Structure" as S
+participant "GameView" as View
+
+Joueur -> GC: placeStructure(type, position, direction)
+activate GC
+
+GC -> GC: Vérifier position\n(spawner, structure existante)
+alt Position invalide
+    GC --> Joueur: False
+else Position valide
+    GC -> S: new Structure(pos, direction)
+    activate S
+    S --> GC: structure
+    deactivate S
+    
+    GC -> S: get_cost()
+    S --> GC: cost
+    
+    GC -> GC: getGold()
+    
+    alt Or insuffisant
+        GC --> Joueur: False
+    else Or suffisant
+        GC -> GM: addStructure(structure)
+        activate GM
+        
+        GM -> S: get_cost()
+        S --> GM: cost
+        
+        GM -> D: addStructure(structure)
+        activate D
+        
+        D -> D: _in_bounds(pos)
+        D -> D: isEmpty(pos)
+        
+        alt Position valide et vide
+            D -> D: _structures.append(structure)
+            
+            alt Structure est un ArrowGenerator
+                D -> S: add_observer(self)
+            end
+            
+            alt Structure est un Wall
+                D -> S: add_destruction_observer(self)
+            end
+            
+            D --> GM: True
+            deactivate D
+            
+            GM -> GM: _gold -= cost
+            GM --> GC: True
+            deactivate GM
+            
+            GC -> GM: notifyObservers()
+            GM -> View: update(GameManager, event=0)
+            
+            GC --> Joueur: True
+        else Position invalide
+            D --> GM: False
+            GM --> GC: False
+            GC --> Joueur: False
+        end
+    end
+end
+deactivate GC
+
+@enduml

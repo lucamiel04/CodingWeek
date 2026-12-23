@@ -1,0 +1,290 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Manuels | Dungeon Manager</title>
+    <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700&family=Roboto:wght@300;400;700&family=Roboto+Mono:wght@400;500&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --primary-purple: #8a2be2;
+            --neon-purple: #a020f0;
+            --dark-purple: #240046;
+            --bg-black: #05010a;
+            --grid-color: rgba(138, 43, 226, 0.15);
+            --terminal-green: #00ff41;
+            --neon-green: #39ff14;
+            --neon-red: #ff3131;
+        }
+
+        body {
+            background-color: var(--bg-black);
+            background-image: 
+                linear-gradient(var(--grid-color) 1px, transparent 1px),
+                linear-gradient(90deg, var(--grid-color) 1px, transparent 1px);
+            background-size: 40px 40px;
+            color: white;
+            font-family: 'Roboto', sans-serif;
+            margin: 0;
+            padding: 0;
+            overflow-x: hidden;
+        }
+
+        header {
+            text-align: center;
+            padding: 50px 20px 20px 20px;
+            background: linear-gradient(180deg, rgba(36, 0, 70, 0.5) 0%, transparent 100%);
+        }
+
+        h1 {
+            font-family: 'Orbitron', sans-serif;
+            font-size: 3rem;
+            letter-spacing: 6px;
+            text-shadow: 0 0 20px var(--neon-purple);
+            margin: 0;
+            text-transform: uppercase;
+        }
+
+        /* --- SYSTÈME D'ONGLETS --- */
+        .tabs-container {
+            max-width: 1000px;
+            margin: 30px auto;
+            display: flex;
+            justify-content: center;
+            gap: 10px;
+        }
+
+        .tab-button {
+            background: rgba(138, 43, 226, 0.1);
+            border: 2px solid var(--primary-purple);
+            color: white;
+            padding: 15px 30px;
+            font-family: 'Orbitron', sans-serif;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            font-size: 1rem;
+            letter-spacing: 2px;
+            border-radius: 5px 5px 0 0;
+        }
+
+        .tab-button:hover {
+            background: rgba(138, 43, 226, 0.3);
+            box-shadow: 0 0 15px var(--primary-purple);
+        }
+
+        .tab-button.active {
+            background: var(--primary-purple);
+            box-shadow: 0 0 20px var(--primary-purple);
+        }
+
+        .tab-content {
+            display: none;
+            max-width: 1000px;
+            margin: 0 auto 50px auto;
+            padding: 20px;
+            animation: fadeIn 0.5s ease;
+        }
+
+        .tab-content.active {
+            display: block;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        /* --- STYLES COMMUNS --- */
+        section {
+            background: rgba(15, 0, 30, 0.95);
+            border: 1px solid var(--primary-purple);
+            padding: 30px;
+            margin-bottom: 30px;
+            border-radius: 8px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.5);
+        }
+
+        h2 {
+            font-family: 'Orbitron', sans-serif;
+            color: var(--neon-purple);
+            text-transform: uppercase;
+            border-left: 5px solid var(--neon-purple);
+            padding-left: 15px;
+            margin-top: 0;
+            border-bottom: 1px solid rgba(160, 32, 240, 0.3);
+            padding-bottom: 10px;
+        }
+
+        b { color: var(--neon-purple); }
+        .highlight { color: var(--primary-purple); font-weight: bold; }
+
+        /* --- STYLE TERMINAL --- */
+        .command-detail {
+            background: #000;
+            padding: 20px;
+            border-radius: 4px;
+            margin: 15px 0;
+            border-left: 3px solid var(--terminal-green);
+            font-family: 'Roboto Mono', monospace;
+        }
+        .syntax { color: var(--terminal-green); font-weight: bold; }
+        .example { color: #888; font-style: italic; display: block; margin-top: 5px; }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin: 20px 0;
+        }
+        th, td { text-align: left; padding: 12px; border-bottom: 1px solid var(--dark-purple); }
+        th { color: var(--neon-purple); text-transform: uppercase; font-family: 'Orbitron', sans-serif; font-size: 0.9rem; }
+        .badge { display: inline-block; padding: 2px 8px; background: var(--neon-purple); border-radius: 3px; font-size: 0.8rem; font-weight: bold; }
+
+        /* --- STYLE WEB --- */
+        .mechanic-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 20px; }
+        .card { background: rgba(255, 255, 255, 0.05); padding: 15px; border-left: 4px solid var(--primary-purple); }
+        .money-gain { color: var(--neon-green); font-weight: bold; }
+        .money-loss { color: var(--neon-red); font-weight: bold; }
+        .controls-list { list-style: none; padding: 0; }
+        .controls-list li { margin-bottom: 15px; display: flex; align-items: flex-start; }
+        .icon-box { background: #1a1a1a; border: 1px solid #444; width: 40px; height: 40px; display: flex; justify-content: center; align-items: center; margin-right: 15px; border-radius: 4px; flex-shrink: 0; }
+        .strategy-box { display: flex; gap: 20px; margin-top: 15px; }
+        .strategy { flex: 1; padding: 15px; border: 1px dashed var(--primary-purple); text-align: center; }
+
+        footer { text-align: center; padding: 40px; opacity: 0.5; font-size: 0.8rem; }
+
+        .button-home {
+        position: absolute;
+        top: 30px;      /* Ajuste la distance depuis le haut */
+        left: 30px;     /* Ajuste la distance depuis la gauche */
+        z-index: 100;   /* Pour qu'il soit au-dessus du chat et de la fenêtre */
+        width: 60px;    /* Ajuste la taille de ton bouton selon tes besoins */
+        transition: transform 0.2s ease, filter 0.2s ease;
+        cursor: pointer;
+    }
+
+    /* Effet au survol */
+    .button-home:hover {
+        transform: scale(1.1); /* S'agrandit légèrement */
+        filter: drop-shadow(0 0 10px var(--neon-purple, #bc13fe)); /* Ajoute une lueur */
+    }
+
+    .button-home img {
+        width: 100%;
+        height: auto;
+        display: block;
+    }
+    </style>
+</head>
+<body>
+
+    <header>
+        <h1>Dungeon Manager</h1>
+        <p>CENTRE DE PROTOCOLES TACTIQUES</p>
+    </header>
+
+    <div class="tabs-container">
+        <button class="tab-button active" onclick="openTab(event, 'terminal')">VERSION TERMINAL</button>
+        <button class="tab-button" onclick="openTab(event, 'web')">VERSION WEB</button>
+    </div>
+
+    <div id="terminal" class="tab-content active">
+        <section>
+            <h2>1. COMMANDES DE CONSTRUCTION</h2>
+            <p>Le système attend des instructions précises en console :</p>
+            <div class="command-detail">
+                <span class="syntax">P [Type] [X] [Y]</span><br>
+                <b>Action :</b> Place une structure (ex: P BasicWall 10 5).
+            </div>
+            <div class="command-detail">
+                <span class="syntax">D [X] [Y]</span><br>
+                <b>Action :</b> Supprime une structure à la position indiquée.
+            </div>
+            <div class="command-detail">
+                <span class="syntax">R [X] [Y]</span><br>
+                <b>Action :</b> Répare un mur endommagé.
+            </div>
+        </section>
+
+        <section>
+            <h2>2. CATALOGUE DES STRUCTURES</h2>
+            <table>
+                <thead>
+                    <tr><th>Symbole</th><th>Nom</th><th>Usage</th><th>Coût</th></tr>
+                </thead>
+                <tbody>
+                    <tr><td>🧱</td><td>BasicWall</td><td>Bloque le passage.</td><td><span class="badge">Bas</span></td></tr>
+                    <tr><td>🛡️</td><td>ReinforcedWall</td><td>Haute résistance.</td><td><span class="badge">Moyen</span></td></tr>
+                    <tr><td>🏹</td><td>ArrowGenerator</td><td>Tire des flèches.</td><td><span class="badge">Élevé</span></td></tr>
+                    <tr><td>💰</td><td>Treasure</td><td>Cible vitale.</td><td><span class="badge">Gratuit</span></td></tr>
+                </tbody>
+            </table>
+        </section>
+
+        <section>
+            <h2>3. STRATÉGIES IA</h2>
+            <div class="strategy-box">
+                <div class="strategy"><b>[1] FearStrategy</b><br>Évite les pièges et les dangers.</div>
+                <div class="strategy"><b>[2] NeutralStrategy</b><br>Fonce au plus court vers le trésor.</div>
+            </div>
+        </section>
+    </div>
+
+    <div id="web" class="tab-content">
+        <section>
+            <h2>1. LE SHOP ET CONSTRUCTION</h2>
+            <div class="mechanic-grid">
+                <div class="card">
+                    <p><b>Sélection :</b> Cliquez sur un item dans le shop à droite.</p>
+                    <p><b>Placement :</b> Cliquez sur une case vide de la grille.</p>
+                    <span class="money-loss">Action :</span> Le prix est déduit de votre cagnotte immédiatement.
+                </div>
+                <div class="card">
+                    <p><b>Cibles :</b> Les ennemis sortent des <span class="highlight">Huttes</span> (montagnes grises) pour atteindre votre <span class="highlight">Trésor (💰)</span>.</p>
+                </div>
+            </div>
+        </section>
+
+        <section>
+            <h2>2. ACTIONS SUR LES STRUCTURES</h2>
+            <p>Cliquez sur un objet déjà posé sur la grille pour le sélectionner, puis utilisez les boutons de gauche :</p>
+            <ul class="controls-list">
+                <li><div class="icon-box" style="color: var(--neon-red);">🗑️</div> <div><b>Supprimer :</b> Vous récupérez de l'or <span class="money-gain">au prorata de la vie restante</span> du mur.</div></li>
+                <li><div class="icon-box" style="color: var(--neon-green);">🛠️</div> <div><b>Réparer :</b> Le coût est <span class="money-loss">proportionnel aux dégâts subis</span> par le mur.</div></li>
+                <li><div class="icon-box" style="color: gray;">🔄</div> <div><b>Pivoter :</b> Change l'orientation de la structure sélectionnée.</div></li>
+            </ul>
+        </section>
+
+        <section>
+            <h2>3. SÉLECTEUR DE DIFFICULTÉ IA</h2>
+            <p>Avant de cliquer sur <b>PLAY (▶️)</b>, choisissez le comportement des aventuriers :</p>
+            <div class="strategy-box">
+                <div class="strategy" style="border-color: #00d4ff;"><b>MODE EASY</b><br>Prend le chemin le plus court (Neutral).</div>
+                <div class="strategy" style="border-color: #ff00ff;"><b>MODE HARD</b><br>Prend le chemin qui évite les pièges (Fear).</div>
+            </div>
+        </section>
+    </div>
+
+    <footer>
+        PPEF - PROTOCOLE DE DÉFENSE ACTIF &copy; 2026
+    </footer>
+
+    <script>
+        function openTab(evt, tabName) {
+            var i, tabcontent, tablinks;
+            tabcontent = document.getElementsByClassName("tab-content");
+            for (i = 0; i < tabcontent.length; i++) {
+                tabcontent[i].classList.remove("active");
+            }
+            tablinks = document.getElementsByClassName("tab-button");
+            for (i = 0; i < tablinks.length; i++) {
+                tablinks[i].classList.remove("active");
+            }
+            document.getElementById(tabName).classList.add("active");
+            evt.currentTarget.classList.add("active");
+        }
+    </script>
+    <a href="/menu" class="button-home">
+            <img src="{{ url_for('static', filename='images/button2.png') }}"/>
+    </a>
+</body>
+</html>

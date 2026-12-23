@@ -1,0 +1,131 @@
+@startuml Déplacement d'un ennemi avec pathfinding
+participant "GameManager" as GM
+participant "FearStrategy" as FS
+participant "Dungeon" as D
+participant "GameEnemy" as Enemy
+participant "Wall" as Wall
+participant "Trap" as Trap
+
+GM -> GM: updateSimulation()
+activate GM
+
+GM -> GM: _num_updates += 1
+GM -> D: updateStructure()
+
+GM -> GM: getEnemies()
+
+loop Pour chaque enemy
+    GM -> Enemy: update()
+    activate Enemy
+    Enemy -> Enemy: _state.update()
+    Enemy --> GM: void
+    deactivate Enemy
+    
+    GM -> Enemy: getPos()
+    Enemy --> GM: current_pos
+    
+    GM -> D: getStruct(current_pos)
+    D --> GM: structures
+    
+    alt Treasure à la position actuelle
+        GM -> GM: gameOver()
+        GM --> GM: return
+    end
+    
+    GM -> FS: next_pos(enemy, dungeon)
+    activate FS
+    
+    FS -> Enemy: getPos()
+    Enemy --> FS: start_pos
+    
+    FS -> D: Chercher trésor
+    D --> FS: treasure_pos
+    
+    FS -> FS: _astar(start_pos, AP, immunity, treasure_pos, dungeon)
+    
+    note right of FS
+        Algorithme A* :
+        - open_list avec priority queue
+        - Calcul heuristique (distance euclidienne)
+        - Coût de mouvement :
+          * 1 par défaut
+          * pénalité si mur (hp/ap)
+          * 20 si piège (1 si immunisé)
+    end note
+    
+    FS --> GM: next_pos
+    deactivate FS
+    
+    alt next_pos existe
+        GM -> D: getStruct(next_pos)
+        D --> GM: structures
+        
+        alt Aucune structure
+            GM -> Enemy: setPos(next_pos)
+        else Structure présente
+            alt Treasure présent
+                GM -> GM: gameOver()
+                GM --> GM: return
+            else Mur présent
+                loop Pour chaque structure
+                    alt Structure est Wall
+                        GM -> Wall: apply_damage(enemy.getAp())
+                        activate Wall
+                        Wall -> Wall: hp -= damage
+                        
+                        alt hp <= 0
+                            Wall -> Wall: notifyDestruction()
+                        end
+                        
+                        Wall --> GM: void
+                        deactivate Wall
+                    end
+                end
+            else Pas de mur
+                GM -> Enemy: setPos(next_pos)
+                
+                loop Pour chaque structure à next_pos
+                    GM -> Trap: update()
+                    
+                    alt Trap est prêt
+                        GM -> Trap: is_ready()
+                        Trap --> GM: True
+                        
+                        GM -> Trap: get_damage()
+                        Trap --> GM: damage
+                        
+                        GM -> Enemy: applyDamage(damage)
+                        activate Enemy
+                        Enemy -> Enemy: _hp -= damage
+                        
+                        alt hp <= 0
+                            Enemy -> Enemy: notifyEnemyDied()
+                        end
+                        deactivate Enemy
+                        
+                        GM -> Trap: get_state()
+                        Trap --> GM: state
+                        
+                        GM -> Enemy: setState(state)
+                        activate Enemy
+                        
+                        alt Ennemi n'est pas immunisé
+                            Enemy -> Enemy: _state = state
+                            Enemy --> GM: True
+                        else Ennemi immunisé
+                            Enemy --> GM: False
+                        end
+                        deactivate Enemy
+                        
+                        GM -> Trap: reset_cooldown()
+                    end
+                end
+            end
+        end
+    end
+end
+
+GM --> GM: void
+deactivate GM
+
+@enduml

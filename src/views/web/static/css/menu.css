@@ -1,0 +1,198 @@
+/* MAIN ----------------------------------------------------------------*/
+*
+{
+    box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  height: 100vh;
+  background-image: url('../images/ar1.png');
+  background-size: cover;
+  background-position: center;
+  background-repeat: no-repeat;
+  overflow-x: hidden;
+  overflow-y: hidden;
+}
+
+
+/*----------------------------------------------------------------------*/
+
+
+
+
+
+/*FOND -----------------------------------------------------------------*/
+.chats
+{
+    position: absolute;
+    top: 50%;
+    left: 50.5%;
+    transform: translate(-50%,-50%);
+    width: 1200px;
+    margin:auto;
+}
+
+.accueil
+{
+    position: absolute;
+    top: 20%;
+    left: 50%;
+    transform: translate(-50%,-50%);
+    width: 500px;
+    margin:auto;
+}
+/*----------------------------------------------------------------------*/
+
+
+
+
+
+/*BOUTONS---------------------------------------------------------------*/
+.button-container
+{
+    position: absolute;
+    top: 58%;
+    left: 50%;
+    transform: translate(-50%,-50%);
+    width: 400px;
+    height: 300px;
+}
+
+.button
+{
+    position: relative;
+    overflow: hidden;
+}
+
+.button-container img {
+    width: 100%;
+    height: auto;
+    display: block;
+    transform-origin: center;
+    transition: 0.3s ease;
+}
+
+
+.button:hover img { 
+    filter: drop-shadow(0 0 8px rgba(255,255,255,0.8)); 
+} 
+    
+.button::before { 
+    content: ""; 
+    position: absolute; 
+    top: 0; 
+    left: -120%; 
+    width: 120%; 
+    height: 100%; 
+    background: linear-gradient( 120deg, transparent 0%, rgba(255,255,255,0.4) 50%, transparent 100% ); 
+    opacity: 0; /* invisible au repos */
+    transition: 0.5s ease; 
+    pointer-events: none; 
+    z-index: 3;
+} 
+
+.button:hover::before { 
+    left: 100%; 
+    opacity: 1;
+}
+
+/*----------------------------------------------------------------------*/
+
+
+
+
+
+/*DECO------------------------------------------------------------------*/
+.violet-up
+{
+    position: absolute;
+    top: 20px;
+    left: 50%;
+    transform: translate(-50%,-50%);
+    width: 700px;
+    height: auto;
+}
+
+.violet-down {
+    position: absolute;
+    bottom: -15px;
+    left: 50%;
+    transform: translateX(-50%) rotate(180deg);
+    width: 700px;
+    height: auto;
+}
+
+
+.violet-left {
+    position: absolute;
+    left: -225px;
+    top: 50%;
+    transform: translateY(-50%) rotate(-90deg);
+    width: 500px;
+    height: auto;
+}
+
+
+.violet-right {
+    position: absolute;
+    right: -225px;
+    top: 50%;
+    transform: translateY(-50%) rotate(90deg);
+    width: 500px;
+    height: auto;
+}
+
+.fleche-left
+{
+    position: absolute;
+    bottom: -50px;
+    left: -50px;
+    width: 200px;
+    height: auto;
+}
+
+.fleche-right
+{
+    position: absolute;
+    top: -50px;
+    right: -50px;
+    width: 200px;
+    height: auto;
+    transform: rotate(180deg);
+}
+
+
+.triple-fleche-left
+{
+    position: absolute;
+    top: 0px;
+    left: 50px;
+    width: 300px;
+    height: auto;
+}
+
+.triple-fleche-right
+{
+    position: absolute;
+    bottom: 0px;
+    right: 50px;
+    width: 300px;
+    height: auto;
+    transform: rotate(180deg)
+}
+
+/*----------------------------------------------------------------------*/
+
+
+
+
+
+
+
+
+
+
+
+
+
